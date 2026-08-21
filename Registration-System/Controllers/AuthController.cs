@@ -10,9 +10,9 @@ namespace PortfolioManagementAuthAPI.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly IAuthenticationService _authService;
+        private readonly IUserService _authService;
 
-        public AuthController(IAuthenticationService authService)
+        public AuthController(IUserService authService)
         {
             _authService = authService;
         }

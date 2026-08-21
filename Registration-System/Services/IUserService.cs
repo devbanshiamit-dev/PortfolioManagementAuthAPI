@@ -3,7 +3,7 @@ using PortfolioManagementAuthAPI.Models;
 
 namespace PortfolioManagementAuthAPI.Services
 {
-    public interface IAuthenticationService
+    public interface IUserService
     {
         Task<ResponseDTO> RegisterAsync(RequestDTO Dto);
         Task<ResponseDTO> LoginAsync(LoginDTO Dto);

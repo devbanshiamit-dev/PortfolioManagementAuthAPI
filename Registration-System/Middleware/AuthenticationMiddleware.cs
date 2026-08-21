@@ -17,7 +17,7 @@ public class AuthenticationMiddleware
         HttpContext context,
         IJwtMethods jwt)
     {
-
+        
         var path = context.Request.Path.Value?.ToLower();
 
         if (path == "/api/auth/login" ||

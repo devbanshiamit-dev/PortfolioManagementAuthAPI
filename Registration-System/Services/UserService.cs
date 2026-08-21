@@ -6,14 +6,14 @@ using PortfolioManagementAuthAPI.Repo;
 
 namespace PortfolioManagementAuthAPI.Services
 {
-    public class AuthenticationService : IAuthenticationService
+    public class UserService : IUserService
     {
         private readonly IJwtMethods _jwtMethods;
         private readonly IAuthRepository _authRepository;
-        private readonly ILogger<AuthenticationService> _logger;
+        private readonly ILogger<UserService> _logger;
 
-        public AuthenticationService(IJwtMethods jwtMethods, IAuthRepository authRepository,
-            ILogger<AuthenticationService> logger)
+        public UserService(IJwtMethods jwtMethods, IAuthRepository authRepository,
+            ILogger<UserService> logger)
         {
             _jwtMethods = jwtMethods;
             _authRepository = authRepository;

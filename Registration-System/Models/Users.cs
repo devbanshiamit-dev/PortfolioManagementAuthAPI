@@ -9,7 +9,7 @@ namespace PortfolioManagementAuthAPI.Models
         public string Email { get; set; } = string.Empty; 
         public string PasswordHash { get; set; } = string.Empty;
         public string PhoneNumber {  get; set; } = string.Empty;
-        public Role Role { get; set; } = Role.User;
+        public Role Role { get; set; }
         public DateTime AccountCreatedAt { get; set; } = DateTime.UtcNow;
         public ICollection<UserRefreshToken> RefreshTokens { get; set; }
         = new List<UserRefreshToken>();
@@ -20,7 +20,8 @@ namespace PortfolioManagementAuthAPI.Models
 
     public enum Role
     {
-        User,
-        Admin
+        Owner,
+        Admin,
+        Recruiter
     }
 }
