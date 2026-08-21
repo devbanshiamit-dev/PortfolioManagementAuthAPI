@@ -1,4 +1,4 @@
-﻿namespace Registration_System.Models
+﻿namespace PortfolioManagementAuthAPI.Models
 {
     public class UserRefreshToken
     {

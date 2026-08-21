@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 
-namespace Registration_System.Models
+namespace PortfolioManagementAuthAPI.Models
 {
     public class User
     {

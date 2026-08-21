@@ -1,8 +1,8 @@
-﻿using Registration_System.DTO;
-using Registration_System.Services;
+﻿using PortfolioManagementAuthAPI.DTO;
+using PortfolioManagementAuthAPI.Services;
 using System.Net;
 
-namespace Registration_System.Middleware;
+namespace PortfolioManagementAuthAPI.Middleware;
 
 public class AuthenticationMiddleware
 {

@@ -1,4 +1,4 @@
-﻿namespace Registration_System.Exceptions
+﻿namespace PortfolioManagementAuthAPI.Exceptions
 {
     public class EmailAlreadyExistsException : Exception
     {

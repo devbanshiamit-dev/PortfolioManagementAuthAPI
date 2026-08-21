@@ -1,16 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using Registration_System.Data;
-using Registration_System.Middleware;
-using Registration_System.Repo;
-using Registration_System.Services;
-//using Microsoft.IdentityModel.Logging;
+using PortfolioManagementAuthAPI.Data;
+using PortfolioManagementAuthAPI.Middleware;
+using PortfolioManagementAuthAPI.Repo;
+using PortfolioManagementAuthAPI.Services;
 
-//IdentityModelEventSource.ShowPII = true;
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-Console.WriteLine($"JWT Key: {builder.Configuration["Jwt:Key"]}");
-Console.WriteLine($"Length: {builder.Configuration["Jwt:Key"]?.Length}");
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -32,8 +26,8 @@ builder.Services.AddProblemDetails();
 //});
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")); // Now Empty
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 var app = builder.Build();

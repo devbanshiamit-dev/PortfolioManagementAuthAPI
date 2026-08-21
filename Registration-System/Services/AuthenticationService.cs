@@ -1,10 +1,10 @@
-﻿using Registration_System.DTO;
-using Registration_System.Exceptions;
-using Registration_System.Models;
-using Registration_System.PasswordSecurity;
-using Registration_System.Repo;
+﻿using PortfolioManagementAuthAPI.DTO;
+using PortfolioManagementAuthAPI.Exceptions;
+using PortfolioManagementAuthAPI.Models;
+using PortfolioManagementAuthAPI.PasswordSecurity;
+using PortfolioManagementAuthAPI.Repo;
 
-namespace Registration_System.Services
+namespace PortfolioManagementAuthAPI.Services
 {
     public class AuthenticationService : IAuthenticationService
     {

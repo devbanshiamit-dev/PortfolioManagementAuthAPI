@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Registration_System.DTO;
-using Registration_System.Services;
+using PortfolioManagementAuthAPI.DTO;
+using PortfolioManagementAuthAPI.Services;
 using System.Security.Claims;
 
-namespace Registration_System.Controllers
+namespace PortfolioManagementAuthAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

@@ -1,4 +1,4 @@
-﻿namespace Registration_System.PasswordSecurity
+﻿namespace PortfolioManagementAuthAPI.PasswordSecurity
 {
     public class PasswordHasher
     {

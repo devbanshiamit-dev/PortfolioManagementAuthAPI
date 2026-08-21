@@ -1,6 +1,6 @@
-﻿using Registration_System.Models;
+﻿using PortfolioManagementAuthAPI.Models;
 
-namespace Registration_System.DTO
+namespace PortfolioManagementAuthAPI.DTO
 {
     public class ResponseDTO
     {

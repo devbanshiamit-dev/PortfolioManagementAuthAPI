@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Registration_System.Models;
+using PortfolioManagementAuthAPI.Models;
 
-namespace Registration_System.Data
+namespace PortfolioManagementAuthAPI.Data
 {
     public class ApplicationDbContext : DbContext
     {
@@ -19,6 +19,12 @@ namespace Registration_System.Data
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.PhoneNumber)
                 .IsUnique();
+
+            modelBuilder.Entity<Company>()
+                .HasMany(c => c.Users)
+                .WithOne(u => u.Company)
+                .HasForeignKey(u => u.CompanyId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
 
         public DbSet<User> Users { get; set; }

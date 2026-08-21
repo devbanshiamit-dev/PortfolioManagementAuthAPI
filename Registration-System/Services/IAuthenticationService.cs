@@ -1,7 +1,7 @@
-﻿using Registration_System.DTO;
-using Registration_System.Models;
+﻿using PortfolioManagementAuthAPI.DTO;
+using PortfolioManagementAuthAPI.Models;
 
-namespace Registration_System.Services
+namespace PortfolioManagementAuthAPI.Services
 {
     public interface IAuthenticationService
     {

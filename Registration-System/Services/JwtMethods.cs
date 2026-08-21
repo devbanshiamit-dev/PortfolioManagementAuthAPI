@@ -1,11 +1,11 @@
 ﻿using Microsoft.IdentityModel.Tokens;
-using Registration_System.Models;
+using PortfolioManagementAuthAPI.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Registration_System.Services
+namespace PortfolioManagementAuthAPI.Services
 {
     public class JwtMethods : IJwtMethods
     {

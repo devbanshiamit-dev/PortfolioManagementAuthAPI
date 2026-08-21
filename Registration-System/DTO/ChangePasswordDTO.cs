@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Registration_System.DTO
+namespace PortfolioManagementAuthAPI.DTO
 {
     public class ChangePasswordDTO
     {

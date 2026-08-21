@@ -1,6 +1,6 @@
-﻿using Registration_System.Models;
+﻿using PortfolioManagementAuthAPI.Models;
 
-namespace Registration_System.Exceptions
+namespace PortfolioManagementAuthAPI.Exceptions
 {
     public class UserNotFoundException : Exception
     {

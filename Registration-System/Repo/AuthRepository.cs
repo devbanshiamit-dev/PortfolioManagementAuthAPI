@@ -1,9 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Registration_System.Data;
-using Registration_System.Models;
-using Registration_System.PasswordSecurity;
+using PortfolioManagementAuthAPI.Data;
+using PortfolioManagementAuthAPI.Models;
+using PortfolioManagementAuthAPI.PasswordSecurity;
 
-namespace Registration_System.Repo
+namespace PortfolioManagementAuthAPI.Repo
 {
     public class AuthRepository : IAuthRepository
     {

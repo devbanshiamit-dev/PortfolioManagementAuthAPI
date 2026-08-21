@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
-using Registration_System.DTO;
-using Registration_System.Exceptions;
+using PortfolioManagementAuthAPI.DTO;
+using PortfolioManagementAuthAPI.Exceptions;
 using System.Net;
 
-namespace Registration_System.Middleware
+namespace PortfolioManagementAuthAPI.Middleware
 {
     public class GlobalExceptionHandler : IExceptionHandler
     {

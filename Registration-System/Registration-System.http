@@ -1,6 +1,6 @@
-@Registration_System_HostAddress = http://localhost:5101
+@PortfolioManagementAuthAPI_HostAddress = http://localhost:5101
 
-GET {{Registration_System_HostAddress}}/weatherforecast/
+GET {{PortfolioManagementAuthAPI_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###

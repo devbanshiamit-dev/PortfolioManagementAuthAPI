@@ -1,4 +1,4 @@
-﻿namespace Registration_System.DTO
+﻿namespace PortfolioManagementAuthAPI.DTO
 {
     public class RefreshTokenDTO
     {

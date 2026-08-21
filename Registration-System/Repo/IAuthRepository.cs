@@ -1,6 +1,6 @@
-﻿using Registration_System.Models;
+﻿using PortfolioManagementAuthAPI.Models;
 
-namespace Registration_System.Repo
+namespace PortfolioManagementAuthAPI.Repo
 {
     public interface IAuthRepository
     {
