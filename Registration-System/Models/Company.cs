@@ -1,0 +1,15 @@
+﻿namespace Registration_System.Models
+{
+    public class Company
+    {
+        public int Id { get; set; }
+        public string CompanyName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public bool IsActive { get; set; } = true;
+
+        public ICollection<User> Users { get; set; }
+            = new List<User>();
+    }
+}
