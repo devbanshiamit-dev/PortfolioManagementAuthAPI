@@ -1,4 +1,5 @@
-﻿using PortfolioManagementAuthAPI.DTO;
+﻿using Microsoft.EntityFrameworkCore.Infrastructure.Internal;
+using PortfolioManagementAuthAPI.DTO;
 using PortfolioManagementAuthAPI.Exceptions;
 using PortfolioManagementAuthAPI.Models;
 using PortfolioManagementAuthAPI.PasswordSecurity;
@@ -21,9 +22,10 @@ namespace PortfolioManagementAuthAPI.Services
         }
 
 
-        // NewUser
-        public async Task<ResponseDTO> RegisterAsync(RequestDTO Dto)
+        public async Task<ResponseDTO> RegisterAsync(int companyId, RequestDTO Dto)
         {
+            
+            //Old Code
             var exist = await _authRepository.GetUserByEmailAsync(Dto.Email);
             if (exist != null)
             {

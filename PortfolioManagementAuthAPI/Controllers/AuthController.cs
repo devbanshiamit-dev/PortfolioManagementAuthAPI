@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PortfolioManagementAuthAPI.DTO;
+using PortfolioManagementAuthAPI.Models;
 using PortfolioManagementAuthAPI.Services;
 using System.Security.Claims;
 
@@ -17,10 +18,14 @@ namespace PortfolioManagementAuthAPI.Controllers
             _authService = authService;
         }
 
-        [HttpPost("register")] 
-        public async Task<IActionResult> Register(RequestDTO dto)
+        //Changed
+        [Authorize(Roles = "Owner")]
+        [HttpPost("Add-Post")]
+        public async Task<IActionResult> AddAsync([FromBody] RequestDTO dto)
         {
-            var result = await _authService.RegisterAsync(dto);
+            var companyId = int.Parse(User.FindFirst("CompanyId")!.Value);
+
+            var result = await _authService.RegisterAsync(companyId, dto);
 
             if (result == null)
                 return BadRequest("Email already exists.");
