@@ -5,11 +5,11 @@ using PortfolioManagementAuthAPI.Models;
 
 namespace PortfolioManagementAuthAPI.CompanyRepo
 {
-    public class Reposetory : IReposetory
+    public class Repository : IRepository
     {
         private readonly ApplicationDbContext _context;
 
-        public Reposetory(ApplicationDbContext context) {  _context = context; }
+        public Repository(ApplicationDbContext context) {  _context = context; }
 
         public async Task<Company> GetCompanyByIdAsync(int id)
         {
@@ -31,6 +31,11 @@ namespace PortfolioManagementAuthAPI.CompanyRepo
         public async Task UpdateCompanyAsync(Company company)
         {
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<Company?> GetCompanyByEmailAsync(string email)
+        {
+            return await _context.Companies.FirstOrDefaultAsync(e => e.Email == email);
         }
     }
 }

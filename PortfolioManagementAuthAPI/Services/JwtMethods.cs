@@ -40,21 +40,22 @@ namespace PortfolioManagementAuthAPI.Services
             return new JwtSecurityTokenHandler().WriteToken(Token);
         }
 
-        public UserRefreshToken GenerateRefreshToken(User user)
+        public RefreshToken GenerateRefreshToken(User user)
         {
-            var Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+            var token = Convert.ToBase64String(
+                RandomNumberGenerator.GetBytes(32));
 
-            var userRefreshToken = new UserRefreshToken
+            return new RefreshToken
             {
-                RefreshToken = Token,
+                Token = token,
                 CreatedAt = DateTime.UtcNow,
-                ExpiresAt = DateTime.UtcNow.AddDays(Convert.ToInt32(_conf["Jwt:Expiry"])),
+                ExpiresAt = DateTime.UtcNow.AddDays(
+                    Convert.ToInt32(_conf["Jwt:Expiry"])),
                 IsRevoked = false,
-                UserId = user.Id,
-                User = user,
-            };
 
-            return userRefreshToken;
+                UserId = user.Id,
+                User = user
+            };
         }
 
         public ClaimsPrincipal? ValidateToken(string token)

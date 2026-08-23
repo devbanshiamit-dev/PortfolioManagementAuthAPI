@@ -21,6 +21,14 @@ namespace PortfolioManagementAuthAPI.Data
                 .IsUnique();
 
             modelBuilder.Entity<Company>()
+                .HasIndex(c => c.Email)
+                .IsUnique();
+
+            modelBuilder.Entity<Company>()
+                .HasIndex(c => c.PhoneNumber)
+                .IsUnique();
+
+            modelBuilder.Entity<Company>()
                 .HasMany(c => c.Users)
                 .WithOne(u => u.Company)
                 .HasForeignKey(u => u.CompanyId)
@@ -29,7 +37,7 @@ namespace PortfolioManagementAuthAPI.Data
 
         public DbSet<User> Users { get; set; }
 
-        public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
+        public DbSet<RefreshToken> UserRefreshTokens { get; set; }
 
         public DbSet<Company> Companies { get; set; }
     }

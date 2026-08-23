@@ -10,10 +10,10 @@ namespace PortfolioManagementAuthAPI.Services
     public class UserService : IUserService
     {
         private readonly IJwtMethods _jwtMethods;
-        private readonly IAuthRepository _authRepository;
+        private readonly IUserRepository _authRepository;
         private readonly ILogger<UserService> _logger;
 
-        public UserService(IJwtMethods jwtMethods, IAuthRepository authRepository,
+        public UserService(IJwtMethods jwtMethods, IUserRepository authRepository,
             ILogger<UserService> logger)
         {
             _jwtMethods = jwtMethods;
@@ -39,7 +39,7 @@ namespace PortfolioManagementAuthAPI.Services
 
             var user = new User
             {
-                UserName = Dto.UserName,
+                UserName = Dto.Name,
                 Email = Dto.Email,
                 PasswordHash = PasswordHasher.HashPassword(Dto.Password),
                 PhoneNumber = Dto.PhoneNumber
@@ -171,7 +171,7 @@ namespace PortfolioManagementAuthAPI.Services
             return new ResponseDTO
             {
                 AccessToken = Access,
-                RefreshToken = RF.RefreshToken,
+                RefreshToken = RF.Token,
             };
         }
     }

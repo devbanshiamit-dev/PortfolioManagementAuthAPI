@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using PortfolioManagementAuthAPI.CompanyRepo;
+using PortfolioManagementAuthAPI.CompanyService;
 using PortfolioManagementAuthAPI.Data;
 using PortfolioManagementAuthAPI.Middleware;
 using PortfolioManagementAuthAPI.Repo;
@@ -9,8 +11,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IJwtMethods, JwtMethods>();
-builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddScoped<IRepository, Repository>();
+builder.Services.AddScoped<IServices, Services>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
@@ -24,9 +29,10 @@ builder.Services.AddProblemDetails();
 //              .AllowAnyMethod();
 //    });
 //});
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    options.UseSqlServer(
+    options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 

@@ -5,12 +5,12 @@ using PortfolioManagementAuthAPI.PasswordSecurity;
 
 namespace PortfolioManagementAuthAPI.Repo
 {
-    public class AuthRepository : IAuthRepository
+    public class UserRepository : IUserRepository
     {
         private readonly ApplicationDbContext _context;
-        private readonly ILogger<AuthRepository> _logger;
+        private readonly ILogger<UserRepository> _logger;
 
-        public AuthRepository(ApplicationDbContext context, ILogger<AuthRepository> logger)
+        public UserRepository(ApplicationDbContext context, ILogger<UserRepository> logger)
         {
             _context = context;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -41,7 +41,7 @@ namespace PortfolioManagementAuthAPI.Repo
         }
 
         //Finding RefreshToken In DataBase
-        public async Task<List<UserRefreshToken>> GetRefreshTokensByUserIdAsync(int Id)
+        public async Task<List<RefreshToken>> GetRefreshTokensByUserIdAsync(int Id)
         {
             _logger.LogInformation("Fetching All Users RefreshTokens for User {UserId}", Id);
 
@@ -54,13 +54,13 @@ namespace PortfolioManagementAuthAPI.Repo
 
             return Tokens;
         }
-        public async Task<UserRefreshToken?> GetRefreshTokenAsync(string refreshToken)
+        public async Task<RefreshToken?> GetRefreshTokenAsync(string refreshToken)
         {
             _logger.LogInformation(
                 "Fetching refresh token");
 
             var token = await _context.UserRefreshTokens
-                .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken);
+                .FirstOrDefaultAsync(x => x.Token == refreshToken);
 
             if (token == null)
             {
@@ -84,18 +84,18 @@ namespace PortfolioManagementAuthAPI.Repo
             return user;
         }
 
-        public async Task AddRefreshTokenAsync(UserRefreshToken RF)
+        public async Task AddRefreshTokenAsync(RefreshToken refreshToken)
         {
             _logger.LogInformation(
                 "Adding refresh token for user {UserId}",
-                 RF.UserId);
+                refreshToken.UserId);
 
-            await _context.UserRefreshTokens.AddAsync(RF);
+            await _context.UserRefreshTokens.AddAsync(refreshToken);
             await _context.SaveChangesAsync();
         }
 
         //Deleting Tokens In DataBase
-        public async Task RemoveRefreshTokenAsync(UserRefreshToken token)
+        public async Task RemoveRefreshTokenAsync(RefreshToken token)
         {
             _logger.LogInformation(
                  "Removing refresh token for user {UserId}",

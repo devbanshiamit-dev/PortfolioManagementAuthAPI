@@ -1,7 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
-
-namespace PortfolioManagementAuthAPI.Models
-{
+﻿namespace PortfolioManagementAuthAPI.Models{
     public class User
     {
         public int Id { get; set; }
@@ -11,8 +8,8 @@ namespace PortfolioManagementAuthAPI.Models
         public string PhoneNumber {  get; set; } = string.Empty;
         public Role Role { get; set; }
         public DateTime AccountCreatedAt { get; set; } = DateTime.UtcNow;
-        public ICollection<UserRefreshToken> RefreshTokens { get; set; }
-        = new List<UserRefreshToken>();
+        public ICollection<RefreshToken> RefreshTokens { get; set; }
+        = new List<RefreshToken>();
 
         public int CompanyId { get; set; }
         public Company Company { get; set; } = null!;

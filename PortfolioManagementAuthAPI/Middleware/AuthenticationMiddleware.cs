@@ -17,11 +17,14 @@ public class AuthenticationMiddleware
         HttpContext context,
         IJwtMethods jwt)
     {
-        
-        var path = context.Request.Path.Value?.ToLower();
 
-        if (path == "/api/auth/login" ||
-            path == "/api/auth/register")
+        var path = context.Request.Path.Value;
+        Console.WriteLine($"REQUEST PATH: {path}");
+
+        if (path?.Equals("/api/auth/login", StringComparison.OrdinalIgnoreCase) == true ||
+            path?.Equals("/api/auth/register", StringComparison.OrdinalIgnoreCase) == true ||
+            path?.Equals("/api/new/register", StringComparison.OrdinalIgnoreCase) == true||
+            path?.Equals("/api/new/login", StringComparison.OrdinalIgnoreCase) == true)
         {
             await _next(context);
             return;
