@@ -1,4 +1,5 @@
 ﻿using Microsoft.IdentityModel.Tokens;
+using PortfolioManagementAuthAPI.DTO;
 using PortfolioManagementAuthAPI.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -16,7 +17,7 @@ namespace PortfolioManagementAuthAPI.Services
             _conf = conf;
         }
 
-        public string GenerateAccessToken(User user)
+        public string GenerateAccessToken(User user, Guid SessonId)
         {
             var claim = new List<Claim>
             {
@@ -24,7 +25,8 @@ namespace PortfolioManagementAuthAPI.Services
                 new Claim(ClaimTypes.Name, user.UserName),
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role.ToString()),
-                new Claim("CompanyId", user.CompanyId.ToString())
+                new Claim("CompanyId", user.CompanyId.ToString()),
+                new Claim("SessonId", SessonId.ToString())
             };
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_conf["Jwt:Key"]!));
@@ -40,7 +42,7 @@ namespace PortfolioManagementAuthAPI.Services
             return new JwtSecurityTokenHandler().WriteToken(Token);
         }
 
-        public RefreshToken GenerateRefreshToken(User user)
+        public RefreshToken GenerateRefreshToken(RefreshTokenDTO tokenDTO)
         {
             var token = Convert.ToBase64String(
                 RandomNumberGenerator.GetBytes(32));
@@ -53,8 +55,9 @@ namespace PortfolioManagementAuthAPI.Services
                     Convert.ToInt32(_conf["Jwt:Expiry"])),
                 IsRevoked = false,
 
-                UserId = user.Id,
-                User = user
+                UserId = tokenDTO.user.Id,
+                User = tokenDTO.user,
+                SessionId = (Guid)tokenDTO.SessionId
             };
         }
 

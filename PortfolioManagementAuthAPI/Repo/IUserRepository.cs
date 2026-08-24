@@ -10,6 +10,9 @@ namespace PortfolioManagementAuthAPI.Repo
         Task<RefreshToken?> GetRefreshTokenAsync(string refreshToken);
         Task<User> AddUserAsync(User user);
         Task AddRefreshTokenAsync(RefreshToken refreshToken);
+        Task<RefreshToken?> GetRefreshTokenBySessionIdAsync(Guid SessionId);
+        Task UpdateRefreshTokenAsync(RefreshToken refreshToken); 
+        Task RevokeRefreshToken(Guid SessionId);
         Task RemoveRefreshTokenAsync(RefreshToken token);
         Task RevokeAllRefreshTokensAsync(int UserId);
         Task RemoveUserAsync(User user);

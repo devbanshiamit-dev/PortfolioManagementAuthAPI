@@ -70,7 +70,17 @@ namespace PortfolioManagementAuthAPI.Repo
 
             return token;
         }
-
+        public async Task<RefreshToken?> GetRefreshTokenBySessionIdAsync(Guid SessionId)
+        {
+            var token = await _context.UserRefreshTokens.FirstOrDefaultAsync(t => t.SessionId == SessionId);
+            return token;
+        }
+        public async Task RevokeRefreshToken(Guid SessionId)
+        {
+            var refreshToken = await _context.UserRefreshTokens.FirstAsync(t => t.SessionId == SessionId);
+            refreshToken.IsRevoked = true;
+        }
+        
         //Adding Data In DataBase
         public async Task<User> AddUserAsync(User user)
         {
@@ -116,6 +126,10 @@ namespace PortfolioManagementAuthAPI.Repo
             await _context.SaveChangesAsync();
         }
         public async Task UpdateAsync(User user)
+        {
+            await _context.SaveChangesAsync();
+        }
+        public async Task UpdateRefreshTokenAsync(RefreshToken refreshToken)
         {
             await _context.SaveChangesAsync();
         }

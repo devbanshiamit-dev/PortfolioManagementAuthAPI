@@ -56,22 +56,14 @@ namespace PortfolioManagementAuthAPI.CompanyService
 
             await userepo.AddUserAsync(newUser);
 
-            // Generate Refresh Token
-            var refreshToken = jwt.GenerateRefreshToken(newUser);
-
-            newUser.RefreshTokens.Add(refreshToken);
-
-            // Save Refresh Token
-            await userepo.AddRefreshTokenAsync(refreshToken);
-
-            // Generate Access Token
-            var accessToken = jwt.GenerateAccessToken(newUser);
-
-            return new ResponseDTO
-            {
-                AccessToken = accessToken,
-                RefreshToken = refreshToken.Token
+            var refreshToken = new RefreshTokenDTO 
+            { 
+                user = newUser, 
+                SessionId = Guid.NewGuid()
             };
+
+            // Generate Refresh Token
+            return await GetAllTokensAsync(refreshToken);
         }
         public async Task<ResponseDTO> LoginAsync(LoginDTO Dto)
         {
@@ -87,9 +79,167 @@ namespace PortfolioManagementAuthAPI.CompanyService
                 throw new InvalidCredentialsException("Invalid Password");
             }
 
-            return await GetAllTokensAsync(ExistingUser);
+            var refreshToken = new RefreshTokenDTO
+            {
+                user = ExistingUser,
+                SessionId = Guid.NewGuid(),
+            };
+            return await GetAllTokensAsync(refreshToken);
+        }
+        public async Task<ResponseDTO> GetAccessTokenAsync(int Userid, Guid SessonId)
+        {
+            var refreshToken = await userepo.GetRefreshTokenBySessionIdAsync(SessonId);
+            if (refreshToken == null) 
+                throw new TokenNotFoundException("Token Not Found");
+
+            if (refreshToken.UserId != Userid)
+                throw new InvalidCredentialsException("User Not Matched");
+
+            if (refreshToken.ExpiresAt <= DateTime.UtcNow)
+                throw new TokenExpiredException(refreshToken.ExpiresAt.ToString());
+
+            if(refreshToken.IsRevoked)
+                throw new TokenRevokedException(refreshToken.IsRevoked.ToString());
+
+            return new ResponseDTO
+            {
+                AccessToken = jwt.GenerateAccessToken(refreshToken.User!, refreshToken.SessionId),
+                RefreshToken = refreshToken.Token
+            };
+        }
+        public async Task<ResponseDTO> RotateRefreshTokenAsync(
+    int userId,
+    Guid sessionId,
+    string refreshTokenValue)
+        {
+            // 1. Exact Refresh Token find karo
+            var oldRefreshToken =
+                await userepo.GetRefreshTokenAsync(refreshTokenValue);
+
+            if (oldRefreshToken == null)
+                throw new TokenNotFoundException("Token Not Found");
+
+            // 2. User match
+            if (oldRefreshToken.UserId != userId)
+                throw new InvalidCredentialsException("User Not Matched");
+
+            // 3. Session match
+            if (oldRefreshToken.SessionId != sessionId)
+                throw new InvalidCredentialsException("Session Not Matched");
+
+            // 4. Expiry check
+            if (oldRefreshToken.ExpiresAt <= DateTime.UtcNow)
+                throw new TokenExpiredException(
+                    oldRefreshToken.ExpiresAt.ToString());
+
+            // 5. Revoked check
+            if (oldRefreshToken.IsRevoked)
+                throw new TokenRevokedException(
+                    "Refresh Token has already been revoked.");
+
+            // 6. User load karo agar navigation property loaded nahi hai
+            var user = oldRefreshToken.User;
+
+            if (user == null)
+                throw new UserNotFoundException("User Not Found");
+
+            // 7. OLD Refresh Token revoke
+            oldRefreshToken.IsRevoked = true;
+
+            await userepo.UpdateRefreshTokenAsync(oldRefreshToken);
+
+            // 8. Same SessionId ke saath NEW Refresh Token
+            var refreshTokenDTO = new RefreshTokenDTO
+            {
+                user = user,
+                SessionId = oldRefreshToken.SessionId
+            };
+
+            var newRefreshToken =
+                jwt.GenerateRefreshToken(refreshTokenDTO);
+
+            // 9. NEW Access Token
+            var newAccessToken =
+                jwt.GenerateAccessToken(
+                    user,
+                    oldRefreshToken.SessionId);
+
+            // 10. New Refresh Token DB me save
+            await userepo.AddRefreshTokenAsync(newRefreshToken);
+
+            // 11. Client ko new pair
+            return new ResponseDTO
+            {
+                AccessToken = newAccessToken,
+                RefreshToken = newRefreshToken.Token
+            };
+        }
+        public async Task<bool> LogOutAsync(string RefreshToken)
+        {
+            var refreshToken = await userepo.GetRefreshTokenAsync(RefreshToken);
+            if (refreshToken == null)
+            {
+                throw new TokenNotFoundException("Token Not Found");
+            }
+            await userepo.RevokeRefreshToken(refreshToken.SessionId);
+            return true;
         }
 
+        public async Task LogOutFromAllAsync(int Id)
+        {
+            await userepo.RevokeAllRefreshTokensAsync(Id);
+        }
+
+        public async Task RemoveAsync(int id)
+        {
+            var user = await userepo.GetUserByIdAsync(id);
+            if (user == null)
+            {
+                throw new UserNotFoundException("Invalid User Id");
+            }
+            await LogOutFromAllAsync(id);
+            await userepo.RemoveUserAsync(user);
+        }
+        public async Task AssignRoleAsync(
+    int ownerId,
+    int userId,
+    Role role)
+        {
+            // Owner ko DB se nikalo
+            var owner = await userepo.GetUserByIdAsync(ownerId);
+
+            if (owner == null)
+                throw new UserNotFoundException("Owner Not Found");
+
+            // Owner hi role assign kar sakta hai
+            if (owner.Role != Role.Owner)
+                throw new UnauthorizedAccessException(
+                    "Only Owner can assign roles.");
+
+            // Admin/Recruiter hi assign kar sakte hain
+            if (role == Role.Owner)
+                throw new InvalidOperationException(
+                    "Owner role cannot be assigned.");
+
+            // Target user
+            var user = await userepo.GetUserByIdAsync(userId);
+
+            if (user == null)
+                throw new UserNotFoundException("User Not Found");
+
+            // Same company check
+            if (user.CompanyId != owner.CompanyId)
+                throw new UnauthorizedAccessException(
+                    "You cannot assign role to another company user.");
+
+            // Role assign
+            user.Role = role;
+
+            await userepo.UpdateAsync(user);
+        }
+
+
+        //internal services
         private async Task ValidateRequest(string name, string email, string phoneNumber, string? password = null)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -124,17 +274,17 @@ namespace PortfolioManagementAuthAPI.CompanyService
                 throw new ArgumentNullException(nameof(phoneNumber));
         }
 
-        private async Task<ResponseDTO> GetAllTokensAsync(User user)
+        private async Task<ResponseDTO> GetAllTokensAsync(RefreshTokenDTO refresh)
         {
-            var Access = jwt.GenerateAccessToken(user);
-            var RF = jwt.GenerateRefreshToken(user);
+            var refreshToken = jwt.GenerateRefreshToken(refresh);
+            var Access = jwt.GenerateAccessToken(refreshToken.User!, refreshToken.SessionId);
 
-            await userepo.AddRefreshTokenAsync(RF);
+            await userepo.AddRefreshTokenAsync(refreshToken);
 
             return new ResponseDTO
             {
                 AccessToken = Access,
-                RefreshToken = RF.Token,
+                RefreshToken = refreshToken.Token,
             };
         }
     }

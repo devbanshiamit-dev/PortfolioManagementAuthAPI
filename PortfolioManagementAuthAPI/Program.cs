@@ -12,7 +12,6 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IJwtMethods, JwtMethods>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IRepository, Repository>();
 builder.Services.AddScoped<IServices, Services>();

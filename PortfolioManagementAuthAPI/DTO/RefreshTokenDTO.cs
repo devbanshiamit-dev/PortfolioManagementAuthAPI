@@ -1,7 +1,10 @@
-﻿namespace PortfolioManagementAuthAPI.DTO
+﻿using PortfolioManagementAuthAPI.Models;
+
+namespace PortfolioManagementAuthAPI.DTO
 {
     public class RefreshTokenDTO
     {
-        public string RefreshToken { get; set; } = string.Empty;
+        public Guid SessionId { get; set; }
+        public required User user { get; set; }
     }
 }

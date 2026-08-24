@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PortfolioManagementAuthAPI.CompanyService;
 using PortfolioManagementAuthAPI.DTO;
-using PortfolioManagementAuthAPI.Models;
 using PortfolioManagementAuthAPI.Services;
 using System.Security.Claims;
 
@@ -11,103 +11,172 @@ namespace PortfolioManagementAuthAPI.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly IUserService _authService;
+        private readonly IServices _service;
 
-        public AuthController(IUserService authService)
+        public AuthController(IServices service)
         {
-            _authService = authService;
+            _service = service;
         }
 
-        //Changed
-        [Authorize(Roles = "Owner")]
-        [HttpPost("Add-Post")]
-        public async Task<IActionResult> AddAsync([FromBody] RequestDTO dto)
+        // =========================
+        // REGISTER COMPANY
+        // =========================
+        [AllowAnonymous]
+        [HttpPost("register")]
+        public async Task<IActionResult> Register(
+            [FromBody] RegisterCompanyDTO dto)
         {
-            var companyId = int.Parse(User.FindFirst("CompanyId")!.Value);
+            var response = await _service.RegisterCompanyAsync(dto);
 
-            var result = await _authService.RegisterAsync(companyId, dto);
-
-            if (result == null)
-                return BadRequest("Email already exists.");
-
-            return Ok(result);
+            return Ok(response);
         }
 
+        // =========================
+        // LOGIN
+        // =========================
+        [AllowAnonymous]
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginDTO dto)
+        public async Task<IActionResult> Login(
+            [FromBody] LoginDTO dto)
         {
-            var result = await _authService.LoginAsync(dto);
+            var response = await _service.LoginAsync(dto);
 
-            if (result == null)
-                return Unauthorized("Invalid email or password.");
-
-            return Ok(result);
+            return Ok(response);
         }
 
+        [Authorize(Roles = "Owner")]
+        [HttpPut("assign-role")]
+        public async Task<IActionResult> AssignRole(
+    [FromBody] AssignRoleDTO dto)
+        {
+            var ownerIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(ownerIdClaim, out int ownerId))
+                return Unauthorized("Invalid Owner Id.");
+
+            await _service.AssignRoleAsync(
+                ownerId,
+                dto.UserId,
+                dto.Role);
+
+            return Ok(new
+            {
+                message = "Role assigned successfully."
+            });
+        }
+
+        // =========================
+        // ACCESS TOKEN
+        // =========================
+        [AllowAnonymous]
+        [HttpPost("access-token")]
+        public async Task<IActionResult> GetAccessToken()
+        {
+            var userIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            var sessionIdClaim =
+                User.FindFirst("SessionId")?.Value;
+
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized("Invalid UserId.");
+
+            if (!Guid.TryParse(sessionIdClaim, out Guid sessionId))
+                return Unauthorized("Invalid SessionId.");
+
+            var response = await _service.GetAccessTokenAsync(
+                userId,
+                sessionId);
+
+            return Ok(response);
+        }
+
+        // =========================
+        // REFRESH TOKEN
+        // =========================
+        [Authorize]
         [HttpPost("refresh")]
-        public async Task<IActionResult> Refresh(RefreshTokenDTO dto)
+        public async Task<IActionResult> Refresh()
         {
-            var result = await _authService.NewTokensAsync(dto.RefreshToken);
+            var userIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if (result == null)
-                return Unauthorized("Invalid refresh token.");
+            var sessionIdClaim =
+                User.FindFirst("SessionId")?.Value;
 
-            return Ok(result);
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized("Invalid UserId.");
+
+            if (!Guid.TryParse(sessionIdClaim, out Guid sessionId))
+                return Unauthorized("Invalid SessionId.");
+
+            // Refresh Token client request/header se lena hai
+            var refreshToken =
+                Request.Headers["X-Refresh-Token"].FirstOrDefault();
+
+            if (string.IsNullOrWhiteSpace(refreshToken))
+                return Unauthorized("Refresh Token is missing.");
+
+            var response = await _service.RotateRefreshTokenAsync(
+                userId,
+                sessionId,
+                refreshToken);
+
+            return Ok(response);
         }
 
+        // =========================
+        // LOGOUT CURRENT SESSION
+        // =========================
         [Authorize]
         [HttpPost("logout")]
-        public async Task<IActionResult> Logout(RefreshTokenDTO dto)
+        public async Task<IActionResult> Logout(
+            [FromHeader(Name = "X-Refresh-Token")] string refreshToken)
         {
-            var result = await _authService.LogOutAsync(dto.RefreshToken);
+            var result = await _service.LogOutAsync(refreshToken);
 
-            if (!result)
-                return BadRequest("Refresh token not found.");
-
-            return Ok("Logged out successfully.");
+            return Ok(new
+            {
+                message = "Logged out successfully.",
+                success = result
+            });
         }
 
+        // =========================
+        // LOGOUT ALL DEVICES
+        // =========================
         [Authorize]
         [HttpPost("logout-all")]
         public async Task<IActionResult> LogoutAll()
         {
-            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            await _authService.LogOutFromAllAsync(userId);
+            var userIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            return Ok("Logged out from all devices.");
-        }
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized("Invalid UserId.");
 
-        [Authorize]
-        [HttpGet("me")]
-        public IActionResult Me() 
-        {
+            await _service.LogOutFromAllAsync(userId);
+
             return Ok(new
             {
-                UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-                UserName = User.FindFirst(ClaimTypes.Name)?.Value,
-                Email = User.FindFirst(ClaimTypes.Email)?.Value,
-                Role = User.FindFirst(ClaimTypes.Role)?.Value
+                message = "Logged out from all devices successfully."
             });
         }
 
+        // =========================
+        // DELETE USER
+        // =========================
         [Authorize]
-        [HttpPost("change-password")]
-        public async Task<IActionResult> PasswordChange(ChangePasswordDTO dto)
+        [HttpDelete("user/{id}")]
+        public async Task<IActionResult> RemoveUser(int id)
         {
-            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            await _authService.ChangePasswordAsync(dto, userId);
+            await _service.RemoveAsync(id);
 
-            return Ok("Password Changed");
-        }
-
-        [Authorize]
-        [HttpDelete]
-        public async Task<IActionResult> Remove()
-        {
-            var userid = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            await _authService.RemoveAsync(userid);
-
-            return NoContent();
+            return Ok(new
+            {
+                message = "User removed successfully."
+            });
         }
     }
 }
